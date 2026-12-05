@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Configuración básica. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Información de la página. -->
+  <title>Ajustes y Sesiones | ETSIST · UPM</title>
+  <meta name="description" content="Página de ajustes y gestión de cuentas para la aplicación de consulta académica.">
+  <!-- Hoja de estilos. -->
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body>
+  <!-- Agrupa el contenido principal. -->
+  <header class="app-header">
+    <!-- Al clicar en la imagen vuelve al portal de consulta. -->
+    <a class="brand" href="/" aria-label="Volver a Consulta académica">
+      <img class="brand-logo" src="/img/Logo.png" width="863" height="248" alt="Universidad Politécnica de Madrid, ETSIST · Campus Sur">
+    </a>
+    <div class="user-controls">
+      <!-- Con JavaScript se inserta aquí el nombre del usuario autenticado. -->
+      <p class="user-name">Sesión de <strong id="nombre">…</strong></p>
+      <a class="button-secondary" href="/">Volver al portal</a>
+      <!-- Botón para cerrar la sesión mediante una petición al servidor. -->
+      <button class="button-secondary" id="salir" type="button">Cerrar sesión</button>
+    </div>
+  </header>
+  <main class="dashboard">
+    <!-- Resume las funciones que se pueden realizar en esta página. -->
+    <section class="page-heading" aria-labelledby="titulo-principal">
+      <p class="eyebrow">Aplicación web de consulta académica · ETSIST</p>
+      <h1 id="titulo-principal">Ajustes y sesiones</h1>
+      <p class="page-intro">Cambia tu contraseña y, si eres administrador, gestiona las cuentas de usuario.</p>
+    </section>
+
+    <!-- Sección para cambiar la contraseña del usuario. -->
+    <section class="panel" aria-labelledby="titulo-cambiar-password">
+      <h2 id="titulo-cambiar-password">Cambiar mi contraseña</h2>
+      <p class="section-description">Por seguridad, confirma tu contraseña actual.</p>
+      <!-- Confirma la contraseña actual y la nueva antes del envío. -->
+      <form id="form-cambiar-password" class="password-form">
+        <div class="password-form-grid">
+          <div>
+            <label for="password-actual">Contraseña actual</label>
+            <!-- Identifica la contraseña actual para el navegador. -->
+            <input id="password-actual" name="password_actual" type="password" autocomplete="current-password" required>
+          </div>
+          <div>
+            <label for="password-nueva">Nueva contraseña</label>
+            <!-- Aplica en el navegador el mínimo de carácteres exigido para una contraseña nueva. -->
+            <input id="password-nueva" name="password_nueva" type="password" minlength="8" autocomplete="new-password" required>
+          </div>
+          <div>
+            <label for="confirmar-password">Confirmar nueva contraseña</label>
+            <input id="confirmar-password" name="confirmar_password" type="password" minlength="8" autocomplete="new-password" required>
+          </div>
+          <!-- Mediante JavaScript se envía el formulario sin recargar la página. -->
+          <button class="button-primary password-submit" type="submit">Actualizar contraseña</button>
+        </div>
+      </form>
+      <p id="estado-password" role="status" aria-live="polite" aria-atomic="true"></p>
+    </section>
+
+    <!-- Sección exclusiva para administradores. -->
+    <!-- Sección para dar de alta usuarios. -->
+    <section class="panel admin-panel" id="admin-panel" aria-labelledby="titulo-admin" hidden>
+      <div class="panel-heading">
+        <div>
+          <h2 id="titulo-admin">Administración de usuarios</h2>
+        </div>
+      </div>
+      <!-- Incluye los campos usuario, contraseña y rol para poder dar de alta un nuevo usuario. -->
+      <form id="form-crear" class="admin-form">
+        <h3>Dar de alta un nuevo usuario</h3>
+        <div class="admin-form-grid">
+          <div>
+            <div class="field-heading">
+              <label for="nuevo-usuario">Nombre de usuario</label>
+              <span class="field-hint" id="ayuda-nuevo-usuario">Hasta 16 caracteres</span>
+            </div>
+            <input id="nuevo-usuario" name="usuario" autocomplete="off" aria-describedby="ayuda-nuevo-usuario" required>
+          </div>
+          <div>
+            <div class="field-heading">
+              <label for="nueva-password">Contraseña</label>
+              <span class="field-hint" id="ayuda-password-inicial">Mínimo 8 caracteres</span>
+            </div>
+            <input id="nueva-password" name="password" type="password" minlength="8" autocomplete="new-password" aria-describedby="ayuda-password-inicial" required>
+          </div>
+          <div>
+            <div class="field-heading">
+              <label for="nuevo-rol">Rol</label>
+            </div>
+            <!-- Limita el rol a los valores admitidos. -->
+            <select id="nuevo-rol" name="rol" required>
+              <option value="user">user</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+          <!-- Botón para enviar el alta al servidor. -->
+          <button class="button-primary" type="submit">Crear usuario</button>
+        </div>
+        <!-- Muestra el mensaje del estado tras el envío del alta. -->
+        <p id="estado-admin" role="status" aria-live="polite" aria-atomic="true"></p>
+      </form>
+    </section>
+    <!-- Sección exclusiva para administradores. -->
+    <!-- El servidor muestra una tabla con las cuentas existentes. -->
+    <section class="panel" id="sesiones-panel" aria-labelledby="titulo-sesiones" hidden>
+      <h2 id="titulo-sesiones">Gestión de usuarios</h2>
+      <!-- Filtro para cargar las filas de la tabla siguiente buscando por ID, nombre o rol. -->
+      <div class="user-filter">
+        <label for="filtro-usuarios">Buscar usuario</label>
+        <input id="filtro-usuarios" type="search" autocomplete="off" aria-controls="usuarios" aria-describedby="ayuda-filtro">
+        <p id="ayuda-filtro" class="filter-help">Busca por ID, nombre o rol.</p>
+        <p id="resultado-filtro" class="filter-count" aria-live="polite"></p>
+      </div>
+      <!-- Tabla de usuarios. -->
+      <div class="table-wrap">
+        <table class="user-table admin-table">
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Usuario</th>
+              <th scope="col">Rol</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Gestión de cuenta</th>
+            </tr>
+          </thead>
+          <!-- Mediante JavaScript añadimos las filas de la tabla. -->
+          <tbody id="usuarios"></tbody>
+        </table>
+      </div>
+      <p id="estado" role="status" aria-live="polite">Cargando usuarios…</p>
+    </section>
+  </main>
+
+  <!-- Script que conecta la página de ajustes con el servidor.-->
+  <script>
+    // Se guardan las referencias a los elementos de la página que se actualizan.
+    const nombre = document.getElementById("nombre");
+    const lista = document.getElementById("usuarios");
+    const estado = document.getElementById("estado");
+    const filtroUsuarios = document.getElementById("filtro-usuarios");
+    const resultadoFiltro = document.getElementById("resultado-filtro");
+    const adminPanel = document.getElementById("admin-panel");
+    const sesionesPanel = document.getElementById("sesiones-panel");
+    const estadoAdmin = document.getElementById("estado-admin");
+    const estadoPassword = document.getElementById("estado-password");
+    // Guarda el rol del usuario confirmado por el servidor.
+    let esAdmin = false;
+    // Limita la frecuencia de avisos de actividad.
+    let ultimaActividadEnviada = 0;
+
+    // Renueva la sesión por actividad real, como máximo cada 30 segundos.
+    async function registrarActividad() {
+      const ahora = Date.now();
+      // Ignora eventos demasiado seguidos, concretamente si no han pasado 30 segundos.
+      if (ahora - ultimaActividadEnviada < 30000) return;
+      // Actualiza el límite antes de iniciar la petición.
+      ultimaActividadEnviada = ahora;
+      try {
+        // Se envía un POST al servidor para indicar que la sesión está activa.
+        const respuesta = await fetch("/actividad", { method: "POST" });
+        if (respuesta.status === 401) {
+          // Redirige al acceso si la sesión expiró.
+          window.location.assign("/acceso");
+          return;
+        }
+        // Trata respuestas HTTP fallidas como errores.
+        if (!respuesta.ok) throw new Error("No se pudo actualizar la actividad");
+      } catch {
+        // Muestra el fallo en la región de estado.
+        estado.textContent = "No se pudo actualizar la actividad de la sesión.";
+      }
+    }
+
+    // Detecta actividad de ratón, teclado, tacto y desplazamiento.
+    ["pointerdown", "pointermove", "keydown", "touchstart", "scroll"].forEach((evento) => {
+      document.addEventListener(evento, registrarActividad, { passive: true });
+    });
+
+    // Carga la identidad del usuario, su rol y la tabla de usuarios.
+    async function cargarUsuarios() {
+      try {
+        // Se solicita una petición al servidor de /usuarios.
+        const respuesta = await fetch("/usuarios");
+        if (respuesta.status === 401) {
+          // Redirige al acceso si la sesión expiró.
+          window.location.assign("/acceso");
+          return;
+        }
+        // Rechaza respuestas HTTP fallidas.
+        if (!respuesta.ok) throw new Error("No se pudo cargar la lista de usuarios");
+        const datos = await respuesta.json();
+        // Muestra los paneles según el rol confirmado y carga el nombre del usuario para la cabecera.
+        esAdmin = datos.rol === "admin";
+        sesionesPanel.hidden = !esAdmin;
+        adminPanel.hidden = !esAdmin;
+        nombre.textContent = datos.usuario;
+        if (esAdmin) {
+          // Copia y ordena la tabla por ID, creando una fila para cada usuario y aplica el filtro que se haya establecido.
+          const usuariosOrdenados = [...datos.usuarios].sort((a, b) => a.id - b.id);
+          lista.replaceChildren(...usuariosOrdenados.map(crearFila));
+          aplicarFiltro();
+        } else {
+          // Quita la tabla si el usuario no es administrador.
+          lista.replaceChildren();
+        }
+        // Muestra que no hay datos cuando la tabla está vacía y el usuario es administrador.
+        estado.textContent = esAdmin && !datos.usuarios.length
+          ? "No hay usuarios registrados."
+          : "";
+      } catch (error) {
+        // Muestra el error cuando no se puede cargar la lista de usuarios.
+        estado.textContent = error.message || "No se pudo cargar la lista de usuarios.";
+      }
+    }
+
+    // Crea una fila de la tabla de usuarios junto la columna de gestión/acciones.
+    function crearFila(usuario) {
+      // Crea la fila y las celdas en el orden de la cabecera.
+      const fila = document.createElement("tr");
+      const celdaId = document.createElement("td");
+      const celdaUsuario = document.createElement("td");
+      const celdaRol = document.createElement("td");
+      const celdaEstado = document.createElement("td");
+      const celdaAcciones = document.createElement("td");
+      // textContent evita interpretar datos del usuario como etiquetas o código HTML.
+      celdaId.textContent = usuario.id;
+      celdaId.className = "id-cell";
+      celdaUsuario.textContent = usuario.usuario;
+      celdaRol.textContent = usuario.rol;
+      celdaEstado.textContent = usuario.conectado ? "Conectado" : "Desconectado";
+      celdaEstado.className = usuario.conectado ? "estado-conectado" : "estado-desconectado";
+      // Guarda los campos buscables, sin incluir contraseñas.
+      fila.dataset.busqueda = normalizarTexto([
+        usuario.id,
+        usuario.usuario,
+        usuario.rol,
+        usuario.conectado ? "Conectado" : "Desconectado",
+      ].join(" "));
+
+      if (esAdmin) {
+        // Muestra el rol guardado y crea un selector para modificarlo.
+        const selectorRol = document.createElement("select");
+        selectorRol.setAttribute("aria-label", `Rol de ${usuario.usuario}`);
+        selectorRol.className = "admin-select";
+        // Ofrece los roles válidos y selecciona el actual.
+        selectorRol.add(new Option("user", "user"));
+        selectorRol.add(new Option("admin", "admin"));
+        selectorRol.value = usuario.rol;
+        selectorRol.dataset.rolInicial = usuario.rol;
+
+        // Crea un botón para guardar el cambio de rol.
+        const botonRol = document.createElement("button");
+        botonRol.type = "button";
+        botonRol.className = "button-secondary";
+        botonRol.textContent = "Guardar rol";
+        botonRol.dataset.accion = "rol";
+        botonRol.dataset.usuario = usuario.usuario;
+
+        // Solicita una contraseña nueva.
+        const password = document.createElement("input");
+        password.type = "password";
+        password.minLength = 8;
+        password.autocomplete = "new-password";
+        password.placeholder = "Nueva contraseña";
+        password.setAttribute("aria-label", `Nueva contraseña para ${usuario.usuario}`);
+        // Crea un botón para restablecer la contraseña.
+        const botonPassword = document.createElement("button");
+        botonPassword.type = "button";
+        botonPassword.className = "button-secondary";
+        botonPassword.textContent = "Restablecer contraseña";
+        botonPassword.dataset.accion = "password";
+        botonPassword.dataset.usuario = usuario.usuario;
+
+        // Crea un botón para eliminar la cuenta, impidiendo la eliminación de la cuenta actual.
+        const botonEliminar = document.createElement("button");
+        botonEliminar.type = "button";
+        botonEliminar.className = "button-danger";
+        botonEliminar.textContent = "Eliminar";
+        botonEliminar.dataset.accion = "eliminar";
+        botonEliminar.dataset.usuario = usuario.usuario;
+        botonEliminar.disabled = usuario.usuario === nombre.textContent;
+
+        // Agrupa los controles de gestión en un contenedor para que se muestren juntos.
+        const controles = document.createElement("div");
+        controles.className = "admin-actions";
+        // Agrupa las acciones en una celda.
+        controles.append(selectorRol, botonRol, password, botonPassword, botonEliminar);
+        celdaAcciones.append(controles);
+      }
+      // Añade las celdas en el orden de la cabecera.
+      fila.append(
+        celdaId, celdaUsuario, celdaRol, celdaEstado, celdaAcciones
+      );
+      return fila;
+    }
+
+    // Normaliza el texto para ignorar tildes y mayúsculas en las búsquedas del filtro.
+    function normalizarTexto(texto) {
+      // Ignora tildes y mayúsculas en las búsquedas.
+      return String(texto ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLocaleLowerCase("es");
+    }
+
+    // Filtra las filas visibles de la tabla de usuarios según la consulta del usuario.
+    function aplicarFiltro() {
+      // Normaliza la consulta para compararla con las filas.
+      const consulta = normalizarTexto(filtroUsuarios.value.trim());
+      const filas = [...lista.querySelectorAll("tr")];
+      let coincidencias = 0;
+      // Revisa cada fila para ver si coincide con la consulta.
+      filas.forEach((fila) => {
+        // Oculta las filas que no coinciden.
+        const coincide = fila.dataset.busqueda.includes(consulta);
+        fila.hidden = !coincide;
+        if (coincide) coincidencias += 1;
+      });
+      // Muestra el recuento de coincidencias o el total de usuarios si no hay coincidencias.
+      const resultado = consulta
+        ? `${coincidencias} de ${filas.length} usuarios coinciden.`
+        : `${filas.length} usuarios.`;
+      if (resultadoFiltro.textContent !== resultado) {
+        // Anuncia el recuento solo si cambió.
+        resultadoFiltro.textContent = resultado;
+      }
+    }
+
+    // Envía acciones administrativas y actualiza la tabla de usuarios.
+    async function enviarAccion(ruta, datos, regionEstado = estado) {
+      regionEstado.className = "";
+      regionEstado.textContent = "Procesando…";
+      try {
+        // Envía la operación y sus datos como JSON.
+        const respuesta = await fetch(ruta, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datos),
+        });
+        // Lee el mensaje devuelto por el servidor.
+        const resultado = await respuesta.json();
+        if (respuesta.status === 401) {
+          // Redirige al acceso si la sesión expiró.
+          window.location.assign("/acceso");
+          return false;
+        }
+        if (!respuesta.ok) throw new Error(resultado.mensaje || "No se pudo completar la operación.");
+        // Recarga los datos guardados en el servidor.
+        await cargarUsuarios();
+        regionEstado.textContent = resultado.mensaje;
+        return true;
+      } catch (error) {
+        // Muestra el error de la operación.
+        regionEstado.className = "error";
+        regionEstado.textContent = error.message || "No se pudo completar la operación.";
+        return false;
+      }
+    }
+
+    // Gestiona el envío del formulario para dar de alta un usuario nuevo.
+    document.getElementById("form-crear").addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      // Lee los campos del formularioy normaliza el nombre de usuario.
+      const formulario = evento.currentTarget;
+      const usuario = formulario.elements.usuario.value.trim();
+      if (usuario.length > 16) {
+        estadoAdmin.className = "error";
+        estadoAdmin.textContent = "El nombre de usuario admite hasta 16 caracteres.";
+        formulario.elements.usuario.focus();
+        return;
+      }
+      // Envía la acción al servidor.
+      const creado = await enviarAccion("/admin/usuarios", {
+        usuario,
+        password: formulario.elements.password.value,
+        rol: formulario.elements.rol.value,
+      }, estadoAdmin);
+      if (creado) formulario.reset();
+    });
+
+    // Gestiona el envío del formulario para cambiar la contraseña propia.
+    document.getElementById("form-cambiar-password").addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      const formulario = evento.currentTarget;
+      const passwordNueva = formulario.elements.password_nueva.value;
+      estadoPassword.className = "";
+      if (passwordNueva !== formulario.elements.confirmar_password.value) {
+        // Detiene el envío si las contraseñas no coinciden.
+        estadoPassword.className = "error";
+        estadoPassword.textContent = "Las nuevas contraseñas no coinciden.";
+        return;
+      }
+      estadoPassword.textContent = "Actualizando contraseña…";
+      try {
+        // El servidor valida la contraseña actual y cierra las demás sesiones.
+        const respuesta = await fetch("/cuenta/password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            password_actual: formulario.elements.password_actual.value,
+            password_nueva: passwordNueva,
+          }),
+        });
+        const resultado = await respuesta.json();
+        if (respuesta.status === 401) {
+          // Redirige al acceso si la sesión expiró.
+          window.location.assign("/acceso");
+          return;
+        }
+        if (!respuesta.ok) throw new Error(resultado.mensaje || "No se pudo actualizar la contraseña.");
+        // Limpia las contraseñas tras el cambio.
+        formulario.reset();
+        estadoPassword.className = "ok";
+        estadoPassword.textContent = resultado.mensaje;
+      } catch (error) {
+        estadoPassword.className = "error";
+        estadoPassword.textContent = error.message || "No se pudo actualizar la contraseña.";
+      }
+    });
+
+    // Un único listener gestiona los botones en el <tbody>.
+    lista.addEventListener("click", async (evento) => {
+      // Ignora clics que no correspondan a acciones de usuario.
+      const boton = evento.target.closest("button[data-accion]");
+      if (!boton || !esAdmin) return;
+      const fila = boton.closest("tr");
+      const usuario = boton.dataset.usuario;
+      if (boton.dataset.accion === "rol") {
+        // Envía el nuevo rol de la fila.
+        const rol = fila.querySelector("select").value;
+        await enviarAccion("/admin/usuarios/rol", { usuario, rol });
+      } else if (boton.dataset.accion === "password") {
+        // Valida aquí y de nuevo en el servidor.
+        const password = fila.querySelector('input[type="password"]').value;
+        if (password.length < 8) {
+          estado.textContent = "La contraseña debe tener al menos 8 caracteres.";
+          return;
+        }
+        await enviarAccion("/admin/usuarios/password", { usuario, password });
+      } else if (boton.dataset.accion === "eliminar"
+          && window.confirm(`¿Eliminar la cuenta de ${usuario}? Se cerrarán sus sesiones activas.`)) {
+        // Confirma antes de eliminar la cuenta.
+        await enviarAccion("/admin/usuarios/eliminar", { usuario });
+      }
+    });
+
+    // Filtra mientras se escribe, sin llamar a la API.
+    filtroUsuarios.addEventListener("input", aplicarFiltro);
+
+    // Cierra la sesión y vuelve al acceso.
+    document.getElementById("salir").addEventListener("click", async () => {
+      // Espera la respuesta del servidor antes de navegar.
+      await fetch("/logout", { method: "POST" });
+      window.location.assign("/acceso");
+    });
+
+    // Carga los datos al abrir la página.
+    cargarUsuarios();
+  </script>
+</body>
+</html>

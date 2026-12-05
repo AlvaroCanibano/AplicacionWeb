@@ -1,0 +1,850 @@
+/* Variables comunes de color y tipografía. */
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.55;
+  color: var(--ink);
+  --brand: #003b71;
+  --brand-hover: #002f59;
+  --accent: #c4a03a;
+  --accent-text: #624900;
+  --ink: #172b3f;
+  --muted: #43576b;
+  --border: #687b8f;
+  --border-soft: #cbd5df;
+  --surface: #fff;
+  --surface-subtle: #eaf0f5;
+  --focus: #005a91;
+  --success: #17613a;
+  --danger: #9c2438;
+}
+
+/* Incluye bordes y relleno en el ancho. */
+* {
+  box-sizing: border-box;
+}
+
+/* Fondo general y ancho mínimo de la página. */
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #f2f5f8;
+}
+
+/* Hereda la tipografía en controles nativos. */
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+/* Estilo de enlaces y estado hover. */
+a {
+  color: var(--brand);
+  text-underline-offset: .18em;
+}
+
+a:hover {
+  text-decoration-thickness: .14em;
+}
+
+/* Muestra el foco de teclado. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Respeta el atributo HTML hidden. */
+[hidden] {
+  display: none !important;
+}
+
+/* Alinea el contenedor del logotipo. */
+.brand {
+  display: inline-block;
+}
+
+/* Escala el logotipo sin deformarlo. */
+.brand-logo {
+  display: block;
+  width: min(17rem, calc(100vw - 2rem));
+  height: auto;
+}
+
+/* Centra la página de acceso y conserva márgenes. */
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  align-content: center;
+  justify-items: center;
+  gap: 1.15rem;
+  padding: 1.5rem 1rem;
+  background: linear-gradient(155deg, #edf4fa 0%, #f8fafc 58%, #edf3f8 100%);
+}
+
+/* Limita el ancho del formulario de acceso. */
+.auth-main {
+  width: min(23.125rem, 100%);
+}
+
+/* Destaca la tarjeta sobre el fondo. */
+.auth-card {
+  padding: clamp(1.2rem, 5vw, 1.8rem);
+  border: 1px solid var(--border-soft);
+  border-top: .3rem solid var(--brand);
+  border-radius: .8rem;
+  background: var(--surface);
+  box-shadow: 0 .8rem 2rem rgb(18 43 63 / .08);
+}
+
+/* Estilo del identificador de sección. */
+.eyebrow {
+  margin: 0 0 .5rem;
+  color: var(--accent-text);
+  font-size: .72rem;
+  font-weight: 750;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+/* Ajusta el título dentro de la tarjeta. */
+.auth-card h1 {
+  margin-bottom: .35rem;
+  color: var(--brand);
+  font-size: clamp(1.55rem, 4vw, 1.8rem);
+}
+
+.auth-card .auth-intro {
+  margin-bottom: 1.1rem;
+  font-size: .9rem;
+}
+
+/* Normaliza márgenes iniciales de texto. */
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+/* Define tamaños y márgenes de títulos. */
+h1 {
+  margin-bottom: .5rem;
+  font-size: clamp(1.65rem, 5vw, 2rem);
+  line-height: 1.2;
+}
+
+h2 {
+  margin-bottom: .4rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+h3 {
+  margin: 1.6rem 0 .75rem;
+  font-size: 1.05rem;
+}
+
+/* Distingue textos introductorios del contenido principal. */
+.auth-intro,
+.page-intro,
+.section-description {
+  color: var(--muted);
+}
+
+/* Agrupa los botones de acceso y registro. */
+.mode-group {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .35rem;
+  margin: 1.1rem 0;
+  padding: .3rem;
+  border: 1px solid var(--border-soft);
+  border-radius: .55rem;
+  background: #f0f4f8;
+}
+
+/* Estilo base de los botones de modo. */
+.mode-button {
+  min-height: 2.75rem;
+  padding: .55rem;
+  border: 2px solid transparent;
+  border-radius: .4rem;
+  color: var(--ink);
+  background: transparent;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Resalta el modo indicado por aria-pressed. */
+.mode-button[aria-pressed="true"] {
+  color: #fff;
+  background: var(--brand);
+  box-shadow: 0 .15rem .35rem rgb(0 59 113 / .16);
+}
+
+/* Coloca etiquetas sobre sus campos. */
+label {
+  display: block;
+  margin: 1rem 0 .35rem;
+  font-weight: 700;
+}
+
+/* Alinea etiquetas y ayudas laterales. */
+.field-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+  margin: .9rem 0 .35rem;
+}
+
+.field-heading label {
+  margin: 0;
+  font-size: .88rem;
+}
+
+/* Estilo secundario de las ayudas. */
+.field-hint {
+  color: var(--muted);
+  font-size: .72rem;
+  text-align: right;
+}
+
+/* Estilo común de campos y selectores. */
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: .7rem .8rem;
+  border: 1px solid var(--border);
+  border-radius: .45rem;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+/* Ajustes específicos de campos de acceso. */
+.auth-card input {
+  min-height: 2.85rem;
+  padding: .65rem .8rem;
+  border-color: #94a8ba;
+  border-radius: .4rem;
+}
+
+/* Tamaño y redimensionado de áreas de texto. */
+textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+/* Distingue el texto de placeholder. */
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* Apariencia de controles deshabilitados. */
+input:disabled,
+textarea:disabled {
+  border-color: #9aa9b8;
+  color: var(--muted);
+  background: #edf1f5;
+  cursor: not-allowed;
+}
+
+/* Geometría común de botones principales y secundarios. */
+.button-primary,
+.button-secondary {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  padding: .65rem 1rem;
+  border: 2px solid var(--brand);
+  border-radius: .45rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* Resalta la acción principal. */
+.button-primary {
+  color: #fff;
+  background: var(--brand);
+}
+
+/* Estado hover del botón principal. */
+.button-primary:hover {
+  border-color: var(--brand-hover);
+  background: var(--brand-hover);
+}
+
+/* Estilo de acciones secundarias. */
+.button-secondary {
+  color: var(--brand);
+  background: var(--surface);
+}
+
+/* Estado hover de acciones secundarias. */
+.button-secondary:hover {
+  background: var(--surface-subtle);
+}
+
+/* Identifica acciones destructivas. */
+.button-danger {
+  display: inline-flex;
+  min-height: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  padding: .65rem 1rem;
+  border: 2px solid #8a1f31;
+  border-radius: .45rem;
+  color: #8a1f31;
+  background: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Estado hover de acciones destructivas. */
+.button-danger:hover {
+  color: #fff;
+  background: #8a1f31;
+}
+
+/* Aspecto común de botones deshabilitados. */
+.button-primary:disabled,
+.button-secondary:disabled,
+.button-danger:disabled {
+  border-color: #9aa9b8;
+  color: #43576b;
+  background: #edf1f5;
+  cursor: not-allowed;
+}
+
+/* Extiende los botones de formulario. */
+.form-submit {
+  width: 100%;
+  min-height: 3.1rem;
+  margin-top: 1.1rem;
+  border-radius: .4rem;
+}
+
+/* Reserva espacio para el mensaje de estado. */
+#mensaje {
+  min-height: 1.6rem;
+  margin: 1rem 0 0;
+  font-weight: 700;
+}
+
+/* Oculta el mensaje mientras está vacío. */
+#mensaje:empty {
+  display: none;
+}
+
+/* Color de mensajes de éxito. */
+.ok {
+  color: var(--success);
+}
+
+/* Color de mensajes de error. */
+.error {
+  color: var(--danger);
+}
+
+/* Estilo del pie de acceso. */
+.auth-footer {
+  max-width: 27rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: .75rem;
+  text-align: center;
+}
+
+/* Controla márgenes del texto del pie. */
+.auth-footer p {
+  margin: 0;
+}
+
+.auth-footer p + p {
+  margin-top: .2rem;
+}
+
+/* Destaca el aviso sobre las cuentas. */
+.auth-notice {
+  margin-top: 1rem;
+  padding: .75rem .85rem;
+  border: 1px solid #eadfbe;
+  border-left: .25rem solid var(--accent);
+  border-radius: .35rem;
+  color: var(--ink);
+  background: #fff9e9;
+  font-size: .8rem;
+}
+
+/* Resalta el título del aviso. */
+.auth-notice strong {
+  display: block;
+  margin-bottom: .15rem;
+  color: var(--accent-text);
+}
+
+/* El contenedor gestiona el margen del aviso. */
+.auth-notice p {
+  margin: 0;
+}
+
+/* Cabecera común de páginas autenticadas. */
+.app-header {
+  display: flex;
+  min-height: 5.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .9rem max(1rem, calc((100% - 72rem) / 2));
+  border-bottom: .3rem solid var(--brand);
+  background: var(--surface);
+}
+
+/* Agrupa las acciones de cabecera. */
+.user-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+}
+
+/* Estilo del texto de sesión. */
+.user-name {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Resalta el nombre de usuario. */
+.user-name strong {
+  color: var(--ink);
+}
+
+/* Limita y centra el contenido autenticado. */
+.dashboard {
+  width: min(72rem, 100%);
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+
+/* Separa el encabezado del primer panel. */
+.page-heading {
+  margin-bottom: 1.5rem;
+}
+
+/* Limita el ancho de la introducción. */
+.page-intro {
+  max-width: 48rem;
+  margin-bottom: 0;
+}
+
+/* Estilo común de los paneles. */
+.panel {
+  margin-bottom: 1.25rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--border-soft);
+  border-radius: .75rem;
+  background: var(--surface);
+  box-shadow: 0 .25rem 1rem rgb(18 43 63 / .045);
+}
+
+/* Distingue el panel de consulta con el color de énfasis. */
+.query-panel {
+  border-left: .35rem solid var(--accent);
+}
+
+/* Mantiene la respuesta como el panel de consulta, con lateral azul. */
+.answer-panel {
+  border-left: .35rem solid var(--brand);
+}
+
+.answer-question {
+  overflow-wrap: anywhere;
+}
+
+.answer-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.answer-files {
+  margin: 0 0 1.25rem;
+  padding-left: 1.4rem;
+}
+
+.history-list {
+  display: grid;
+  gap: .85rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-item {
+  padding: 1rem;
+  border: 1px solid var(--border-soft);
+  border-radius: .55rem;
+  background: var(--surface);
+}
+
+.history-item h3 {
+  margin: 0 0 .5rem;
+  overflow-wrap: anywhere;
+}
+
+.history-date,
+.history-files-title {
+  margin-bottom: .5rem;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+.history-answer {
+  margin-bottom: .75rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.history-files-title {
+  margin-bottom: .25rem;
+  font-weight: 700;
+}
+
+/* Alinea título y estado del panel. */
+.panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* Separa la descripción de los controles. */
+.section-description {
+  margin-bottom: 1.25rem;
+}
+
+/* Estilo del enlace a las consultas recientes. */
+.status-badge {
+  flex: 0 0 auto;
+  padding: .25rem .65rem;
+  border: 1px solid #8a6900;
+  border-radius: 999px;
+  color: var(--accent-text);
+  background: #fff9e6;
+  font-size: .84rem;
+  font-weight: 700;
+}
+
+.status-badge.history-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.status-badge.history-link:hover {
+  background: #f8edc8;
+}
+
+/* Alinea controles y ayuda de consulta. */
+.query-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: .75rem;
+}
+
+/* Estilo de la ayuda de consulta. */
+.query-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: .92rem;
+}
+
+/* Permite desplazar la tabla en pantallas estrechas. */
+.table-wrap {
+  overflow-x: auto;
+}
+
+/* Estilo base de tablas. */
+.user-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+/* Espaciado, separación y ajuste de celdas. */
+.user-table th,
+.user-table td {
+  padding: .8rem .65rem;
+  border-bottom: 1px solid var(--border-soft);
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+/* Ajusta tipografía y alineación de la tabla de administración. */
+.admin-table th,
+.admin-table td {
+  font-size: .95rem;
+  line-height: 1.5;
+  overflow-wrap: normal;
+  text-align: center;
+}
+
+/* Resalta encabezados de tabla. */
+.user-table th {
+  color: var(--ink);
+  background: var(--surface-subtle);
+  font-size: .95rem;
+}
+
+/* Ajusta la tabla al contenido y al contenedor. */
+.admin-table {
+  width: max-content;
+  min-width: 100%;
+  table-layout: auto;
+}
+
+/* Ancho de la columna ID. */
+.admin-table th:nth-child(1),
+.admin-table td:nth-child(1) {
+  width: 4.5rem;
+}
+
+/* Ancho mínimo de la columna usuario. */
+.admin-table th:nth-child(2),
+.admin-table td:nth-child(2) {
+  min-width: 11rem;
+}
+
+/* Ancho mínimo de la columna rol. */
+.admin-table th:nth-child(3),
+.admin-table td:nth-child(3) {
+  min-width: 6rem;
+}
+
+/* Ancho mínimo de la columna estado. */
+.admin-table th:nth-child(4),
+.admin-table td:nth-child(4) {
+  min-width: 8rem;
+}
+
+/* Espacio para los controles de gestión. */
+.admin-table th:nth-child(5),
+.admin-table td:nth-child(5) {
+  min-width: 27rem;
+}
+
+/* Ajusta nombres largos en varias líneas. */
+.admin-table td:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+
+/* Limita el ancho del buscador. */
+.user-filter {
+  max-width: 32rem;
+  margin-bottom: 1rem;
+}
+
+/* Ajusta el margen de la etiqueta del filtro. */
+.user-filter label {
+  margin-top: 0;
+}
+
+/* Estilo de ayuda y contador del filtro. */
+.filter-help,
+.filter-count {
+  margin: .35rem 0 0;
+  color: var(--muted);
+  font-size: .9rem;
+}
+
+/* Estabiliza y resalta el contador de resultados. */
+.filter-count {
+  min-height: 1.4em;
+  font-weight: 650;
+}
+
+/* Tipografía monoespaciada para IDs. */
+.id-cell {
+  font-family: ui-monospace, "Cascadia Code", monospace;
+}
+
+/* Delimita el formulario de alta. */
+.admin-form {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--border-soft);
+  border-radius: .55rem;
+  background: #f7f9fb;
+}
+
+/* Alinea el título con el formulario. */
+.admin-form h3 {
+  margin-top: 0;
+}
+
+/* Distribuye los campos de alta en una cuadrícula. */
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 1rem;
+}
+
+/* Ajusta etiquetas de la cuadrícula de alta. */
+.admin-form-grid label {
+  margin-top: 0;
+}
+
+/* Extiende el botón de alta. */
+.admin-form-grid .button-primary {
+  width: 100%;
+}
+
+/* Distribuye los campos de cambio de contraseña. */
+.password-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 1rem;
+}
+
+/* Ajusta etiquetas del formulario de contraseña. */
+.password-form-grid label {
+  margin-top: 0;
+}
+
+/* Ancho mínimo del botón de cambio. */
+.password-submit {
+  min-width: 13rem;
+}
+
+/* Oculta el estado mientras está vacío. */
+#estado-password:empty {
+  display: none;
+}
+
+/* Distribuye los controles de gestión. */
+.admin-actions {
+  display: grid;
+  min-width: 27rem;
+  grid-template-columns: minmax(7rem, .8fr) minmax(7rem, auto) minmax(9rem, 1fr);
+  align-items: center;
+  gap: .45rem;
+  margin-inline: auto;
+}
+
+/* Dimensiona el selector de rol. */
+.admin-actions .admin-select {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: .45rem;
+}
+
+/* Dimensiona el campo de contraseña. */
+.admin-actions input {
+  min-height: 2.9rem;
+  padding: .45rem;
+}
+
+/* Ajusta los botones de gestión a la fila. */
+.admin-actions .button-secondary,
+.admin-actions .button-danger {
+  min-height: 2.9rem;
+  padding: .45rem .6rem;
+  font-size: .9rem;
+}
+
+/* Amplía el botón para restablecer contraseña. */
+.admin-actions [data-accion="password"] {
+  grid-column: 1 / span 2;
+}
+
+/* Coloca eliminar en la última columna. */
+.admin-actions [data-accion="eliminar"] {
+  grid-column: 3;
+}
+
+/* Destaca el estado conectado. */
+.estado-conectado {
+  color: var(--success);
+  font-weight: 700;
+}
+
+/* Estilo del estado desconectado. */
+.estado-desconectado {
+  color: var(--muted);
+  font-weight: 650;
+}
+
+/* Reserva espacio para el estado de actividad. */
+#estado {
+  min-height: 1.6rem;
+  margin: 1rem 0 0;
+  color: var(--muted);
+}
+
+/* Oculta texto visualmente, no para lectores de pantalla. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* Adapta la composición a pantallas estrechas. */
+@media (max-width: 640px) {
+  /* Apila los elementos de cabecera. */
+  .app-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  /* Permite envolver los controles de cabecera. */
+  .user-controls {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+
+  /* Apila el título y el estado del panel. */
+  .panel-heading {
+    flex-direction: column;
+  }
+
+  /* Apila ayuda y botón de consulta. */
+  .query-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  /* Extiende el botón de consulta. */
+  .query-actions .button-primary {
+    width: 100%;
+  }
+
+  /* Apila los campos de alta. */
+  .admin-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Apila los campos de contraseña. */
+  .password-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

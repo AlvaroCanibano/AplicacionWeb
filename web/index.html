@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Configuración básica. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Información de la página. -->
+  <title>Consulta Académica | ETSIST · UPM</title>
+  <meta name="description" content="Aplicación web de consulta académica.">
+  <!-- Hoja de estilos. -->
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+
+<body>
+  <header class="app-header">
+    <!-- Al clicar en la imagen vuelve al portal. -->
+    <a class="brand" href="/" aria-label="Volver a Consulta académica">
+      <img class="brand-logo" src="/img/Logo.png" width="863" height="248" alt="Universidad Politécnica de Madrid, ETSIST · Campus Sur">
+    </a>
+    <div class="user-controls">
+      <!-- Con JavaScript se inserta aquí el nombre del usuario autenticado. -->
+      <p class="user-name">Sesión de <strong id="nombre">…</strong></p>
+      <!-- Botón para acceder a la página de ajustes. -->
+      <a class="button-secondary" href="/ajustes">Ajustes</a>
+      <!-- Botón para cerrar la sesión. -->
+      <button class="button-secondary" id="salir" type="button">Cerrar sesión</button>
+    </div>
+  </header>
+  <main class="dashboard">
+    <section class="page-heading" aria-labelledby="titulo-principal">
+      <p class="eyebrow">Aplicación web de consulta académica · ETSIST</p>
+      <h1 id="titulo-principal">Consulta académica</h1>
+      <p class="page-intro">Bienvenido a la aplicación de consulta académica.</p>
+    </section>
+
+    <!-- Sección de consulta académica. -->
+    <section id="panel-consulta" class="panel query-panel" aria-labelledby="titulo-consulta">
+      <div class="panel-heading">
+        <div>
+          <h2 id="titulo-consulta">Información académica</h2>
+          <p class="section-description">Realiza una consulta académica. De momento se muestra una respuesta predefinida. También puedes acceder a tus últimas consultas.</p>
+        </div>
+        <a class="status-badge history-link" href="#panel-historial" data-vista="consulta">
+          Ver últimas consultas
+        </a>
+      </div>
+      <form id="form-consulta">
+        <label for="consulta">Consulta académica</label>
+        <textarea id="consulta" name="pregunta" rows="3" maxlength="2000"
+                  placeholder="Ejemplo: ¿Qué es TCP?" required
+                  aria-describedby="consulta-ayuda"></textarea>
+        <div class="query-actions">
+          <p class="query-help" id="consulta-ayuda" role="status" aria-live="polite">
+            Se mostrará una respuesta de prueba y se guardará la consulta.
+          </p>
+          <button class="button-primary" id="enviar-consulta" type="submit">Enviar consulta</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="panel-respuesta" class="panel answer-panel" hidden
+             aria-labelledby="titulo-respuesta" aria-live="polite">
+      <div class="panel-heading">
+        <div>
+          <h2 id="titulo-respuesta">Respuesta</h2>
+          <p class="section-description">Resultado de la consulta académica.</p>
+        </div>
+        <a class="status-badge history-link" href="#panel-historial" data-vista="respuesta">
+          Ver últimas consultas
+        </a>
+      </div>
+      <p class="answer-question"><strong>Consulta:</strong> <span id="pregunta-respuesta"></span></p>
+      <div>
+        <h3>Respuesta obtenida</h3>
+        <p id="texto-respuesta" class="answer-text"></p>
+      </div>
+      <div>
+        <h3>Ficheros consultados</h3>
+        <ul id="ficheros-respuesta" class="answer-files"></ul>
+      </div>
+      <button class="button-secondary" id="nueva-consulta" type="button">Hacer otra consulta</button>
+    </section>
+
+    <section id="panel-historial" class="panel" hidden aria-labelledby="titulo-historial">
+      <div class="panel-heading">
+        <div>
+          <h2 id="titulo-historial">Últimas consultas</h2>
+          <p class="section-description">Se muestran las 10 consultas más recientes de tu cuenta.</p>
+        </div>
+        <button class="button-secondary" id="volver-historial" type="button">Volver</button>
+      </div>
+      <p id="estado-historial" class="query-help" role="status" aria-live="polite"></p>
+      <ol id="lista-historial" class="history-list"></ol>
+    </section>
+
+  </main>
+  <!-- Script encargado de controlar la sesión y el envío y navegación entre las secciones de consultas, respuestas e historial. -->
+  <script>
+    // Referencia al nombre de usuario mostrado en la cabecera.
+    const nombre = document.getElementById("nombre");
+    const formularioConsulta = document.getElementById("form-consulta");
+    const campoConsulta = document.getElementById("consulta");
+    const estadoConsulta = document.getElementById("consulta-ayuda");
+    const botonConsulta = document.getElementById("enviar-consulta");
+    const panelConsulta = document.getElementById("panel-consulta");
+    const panelRespuesta = document.getElementById("panel-respuesta");
+    const panelHistorial = document.getElementById("panel-historial");
+    const listaFicheros = document.getElementById("ficheros-respuesta");
+    const listaHistorial = document.getElementById("lista-historial");
+    const estadoHistorial = document.getElementById("estado-historial");
+    // Guarda si se abrió el historial desde la consulta o desde la respuesta.
+    let vistaAnteriorHistorial = "consulta";
+    // Limita la frecuencia de avisos de actividad.
+    let ultimaActividadEnviada = 0;
+
+    // Muestra u oculta los paneles de consulta, respuesta e historial según la vista indicada.
+    function mostrarPanel(vista) {
+      panelConsulta.hidden = vista !== "consulta";
+      panelRespuesta.hidden = vista !== "respuesta";
+      panelHistorial.hidden = vista !== "historial";
+    }
+
+    // Formatea la fecha y hora al formato dd/mm/yyyy hh:mm:ss.
+    function formatearFecha(fechaHora) {
+      const fecha = new Date(fechaHora);
+      if (Number.isNaN(fecha.getTime())) {
+        throw new Error("La fecha de una consulta no es válida.");
+      }
+      const dosDigitos = (valor) => String(valor).padStart(2, "0");
+      return `${dosDigitos(fecha.getDate())}/${dosDigitos(fecha.getMonth() + 1)}/${fecha.getFullYear()} `
+        + `${dosDigitos(fecha.getHours())}:${dosDigitos(fecha.getMinutes())}:${dosDigitos(fecha.getSeconds())}`;
+    }
+
+    // Crea una lista de enlaces de descarga a los ficheros consultados y la inserta en el contenedor indicado.
+    function rellenarFicheros(contenedor, ficheros) {
+      contenedor.replaceChildren();
+      ficheros.forEach((fichero) => {
+        const elemento = document.createElement("li");
+        const enlace = document.createElement("a");
+        enlace.href = fichero.url;
+        enlace.download = fichero.nombre;
+        enlace.textContent = fichero.nombre;
+        elemento.append(enlace);
+        contenedor.append(elemento);
+      });
+    }
+
+    // Renueva la sesión por actividad real, como máximo cada 30 segundos.
+    async function registrarActividad() {
+      const ahora = Date.now();
+      // Ignora eventos demasiado seguidos, concretamente si no han pasado 30 segundos.
+      if (ahora - ultimaActividadEnviada < 30000) return;
+      // Actualiza el límite antes de iniciar la petición.
+      ultimaActividadEnviada = ahora;
+      try {
+        // Se envía un POST al servidor para indicar que la sesión está activa.
+        const respuesta = await fetch("/actividad", { method: "POST" });
+        if (respuesta.status === 401) {
+          // Redirige al acceso si la sesión expiró.
+          window.location.assign("/acceso");
+          return;
+        }
+        // Trata respuestas HTTP fallidas como errores.
+        if (!respuesta.ok) throw new Error("No se pudo actualizar la actividad");
+      } catch {
+        // Muestra el fallo en la región de estado.
+        estado.textContent = "No se pudo actualizar la actividad de la sesión.";
+      }
+    }
+
+    // Detecta actividad de ratón, teclado, tacto y desplazamiento sin bloquear la página.
+    ["pointerdown", "pointermove", "keydown", "touchstart", "scroll"].forEach((evento) => {
+      document.addEventListener(evento, registrarActividad, { passive: true });
+    });
+
+    // Comprueba la sesión y recupera el nombre del usuario.
+    async function comprobarSesion() {
+      try {
+        // Obtiene el usuario y valida la cookie de sesión.
+        const respuesta = await fetch("/usuarios");
+        if (respuesta.status === 401) {
+          // Redirige si la sesión expiró o fue revocada.
+          window.location.assign("/acceso");
+          return;
+        }
+        // Trata las respuestas HTTP fallidas como errores.
+        if (!respuesta.ok) throw new Error("No se pudo comprobar la sesión");
+        const datos = await respuesta.json();
+        // Inserta el nombre de usuario en la región correspondiente.
+        nombre.textContent = datos.usuario;
+      } catch {
+        // Registra el error y mantiene activa la comprobación periódica.
+        console.error("No se pudo comprobar la sesión.");
+      }
+    }
+
+    // Manejador del botón Cerrar sesión.
+    document.getElementById("salir").addEventListener("click", async () => {
+      await fetch("/logout", { method: "POST" });
+      window.location.assign("/acceso");
+    });
+
+    // Envía la consulta al servidor y muestra la respuesta.
+    formularioConsulta.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      estadoConsulta.className = "query-help";
+      estadoConsulta.textContent = "Procesando la consulta…";
+      botonConsulta.disabled = true;
+      panelRespuesta.hidden = true;
+
+      try {
+        const respuesta = await fetch("/consulta", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pregunta: campoConsulta.value.trim() }),
+        });
+        if (respuesta.status === 401) {
+          window.location.assign("/acceso");
+          return;
+        }
+        const datos = await respuesta.json();
+        if (!respuesta.ok) {
+          throw new Error(datos.mensaje || "No se pudo procesar la consulta.");
+        }
+
+        document.getElementById("pregunta-respuesta").textContent = datos.pregunta;
+        document.getElementById("texto-respuesta").textContent = datos.respuesta;
+        rellenarFicheros(listaFicheros, datos.ficheros);
+        mostrarPanel("respuesta");
+        estadoConsulta.textContent = "Consulta respondida y guardada.";
+      } catch (error) {
+        console.error("No se pudo procesar la consulta.", error);
+        estadoConsulta.className = "query-help error";
+        estadoConsulta.textContent = error.message || "No se pudo conectar con el servidor.";
+      } finally {
+        botonConsulta.disabled = false;
+      }
+    });
+
+    // Manejador del botón Hacer otra consulta.
+    document.getElementById("nueva-consulta").addEventListener("click", () => {
+      formularioConsulta.reset();
+      mostrarPanel("consulta");
+      estadoConsulta.className = "query-help";
+      estadoConsulta.textContent = "Escribe una nueva consulta.";
+      campoConsulta.focus();
+    });
+
+    // Carga y muestra el historial de consultas cuando se pulsa el enlace Ver últimas consultas.
+    document.querySelectorAll(".history-link").forEach((enlace) => {
+      enlace.addEventListener("click", async (evento) => {
+        evento.preventDefault();
+        vistaAnteriorHistorial = enlace.dataset.vista;
+        mostrarPanel("historial");
+        estadoHistorial.className = "query-help";
+        estadoHistorial.textContent = "Cargando tus consultas…";
+        listaHistorial.replaceChildren();
+
+        try {
+          const respuesta = await fetch("/consultas");
+          if (respuesta.status === 401) {
+            window.location.assign("/acceso");
+            return;
+          }
+          const datos = await respuesta.json();
+          if (!respuesta.ok) {
+            throw new Error(datos.mensaje || "No se pudo cargar el historial.");
+          }
+          if (datos.consultas.length === 0) {
+            estadoHistorial.textContent = "Todavía no has realizado consultas.";
+            return;
+          }
+
+          datos.consultas.forEach((consulta) => {
+            const elemento = document.createElement("li");
+            elemento.className = "history-item";
+            const fecha = document.createElement("p");
+            fecha.className = "history-date";
+            fecha.textContent = `Realizada: ${formatearFecha(consulta.fecha_hora)}`;
+            const pregunta = document.createElement("h3");
+            pregunta.textContent = `Consulta: ${consulta.pregunta}`;
+            const respuestaConsulta = document.createElement("p");
+            respuestaConsulta.className = "history-answer";
+            respuestaConsulta.textContent = consulta.respuesta;
+            const tituloFicheros = document.createElement("p");
+            tituloFicheros.className = "history-files-title";
+            tituloFicheros.textContent = "Ficheros consultados:";
+            const ficheros = document.createElement("ul");
+            rellenarFicheros(ficheros, consulta.ficheros);
+            elemento.append(fecha, pregunta, respuestaConsulta, tituloFicheros, ficheros);
+            listaHistorial.append(elemento);
+          });
+          estadoHistorial.textContent = `Se muestran ${datos.consultas.length} consultas recientes.`;
+        } catch (error) {
+          console.error("No se pudo cargar el historial.", error);
+          estadoHistorial.className = "query-help error";
+          estadoHistorial.textContent = error.message || "No se pudo cargar el historial.";
+        }
+      });
+    });
+
+    // Manejador del botón Volver.
+    document.getElementById("volver-historial").addEventListener("click", () => {
+      mostrarPanel(vistaAnteriorHistorial);
+    });
+
+    // Comprueba la sesión al abrir la página.
+    comprobarSesion();
+  </script>
+</body>
+</html>

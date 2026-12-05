@@ -1,0 +1,1 @@
+El filtro y el envío de respuestas aún no está desarrollado

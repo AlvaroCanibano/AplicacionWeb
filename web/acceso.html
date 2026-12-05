@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- Configuración básica. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Información de la página. -->
+  <title>Acceso Consulta Académica | ETSIST · UPM</title>
+  <meta name="description" content="Página de Acceso a la aplicación de consulta académica.">
+  <!-- Hoja de estilos. -->
+  <link rel="stylesheet" href="/css/estilos.css">
+</head>
+<body>
+  <!-- Agrupa el contenido de acceso. -->
+  <div class="auth-page">
+    <header class="brand">
+      <img class="brand-logo" src="/img/Logo.png" width="863" height="248" alt="Universidad Politécnica de Madrid, ETSIST · Campus Sur">
+    </header>
+    <!-- Define el contenido principal. -->
+    <main class="auth-main">
+      <!-- Sección que agrupa el contenido de acceso, incluyendo el inicio y la creación de sesiones. -->
+      <section class="auth-card" aria-labelledby="titulo">
+        <p class="eyebrow">ETSIST · Consulta académica</p>
+        <h1 id="titulo">Iniciar sesión</h1>
+        <p class="auth-intro">Accede al portal de consulta académica.</p>
+        <!-- Agrupa los modos de acceso y nuevo registro y anuncia cuál está activo. -->
+        <div class="mode-group" role="group" aria-label="Acceso a la plataforma">
+          <!-- Crea ambos botones y evita enviar el formulario al cambiar de modo. -->
+          <button class="mode-button" id="modo-login" type="button" aria-pressed="true">Iniciar sesión</button>
+          <button class="mode-button" id="modo-registro" type="button" aria-pressed="false">Crear cuenta</button>
+        </div>
+        <!-- Modo inicial: acceso de cuentas existentes. -->
+        <form id="form-login">
+          <div class="field-heading">
+            <label for="usuario">Usuario</label>
+          </div>
+          <!-- Facilita completar el usuario en el navegador. -->
+          <input id="usuario" name="usuario" autocomplete="username" placeholder="Nombre de usuario" required>
+          <div class="field-heading">
+            <label for="password">Contraseña</label>
+          </div>
+          <!-- Oculta la contraseña al escribirla. -->
+          <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Contraseña" required>
+          <!-- Botón para entrar en el portal. -->
+          <button class="button-primary form-submit" type="submit">Entrar al portal</button>
+        </form>
+        <!-- Modo oculto: Se muestra al elegir el modo crear cuenta. -->
+        <form id="form-registro" hidden>
+          <div class="field-heading">
+            <label for="nuevo-usuario">Nuevo usuario</label>
+            <span class="field-hint">Hasta 16 caracteres</span>
+          </div>
+          <!-- Aplica el límite de longitud máxima para el usuario. -->
+          <input id="nuevo-usuario" name="usuario" autocomplete="username" maxlength="16" required>
+          <div class="field-heading">
+            <label for="nueva-password">Contraseña</label>
+            <span class="field-hint">Mínimo 8 caracteres</span>
+          </div>
+          <!-- Aplica la longitud mínima para la contraseña. -->
+          <input id="nueva-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+          <!-- Botón para crear la cuenta. -->
+          <button class="button-primary form-submit" type="submit">Crear cuenta</button>
+        </form>
+        <!-- Mensaje de estado al pulsar el botón de crear cuenta o entrar al portal. -->
+        <p id="mensaje" role="status" aria-live="polite" aria-atomic="true"></p>
+        <!-- Aviso de que se debe acceder con una cuenta creada en la aplicación. -->
+        <aside class="auth-notice" aria-label="Aviso sobre las cuentas">
+          <strong>Acceso a la aplicación de consulta académica.</strong>
+          <p>Utiliza una cuenta creada en esta aplicación para iniciar sesión.</p>
+        </aside>
+      </section>
+      <!-- Pie de página. -->
+      <footer class="auth-footer">
+        <p>Prototipo académico · PFG Álvaro Cañibano</p>
+        <p>ETSIST · Universidad Politécnica de Madrid · 2026</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Script que gestiona los formularios y se comunica con el servidor. -->
+  <script>
+    // Guarda referencias a los formularios, botones y al área donde se muestran los mensajes.
+    const formLogin = document.getElementById("form-login");
+    const formRegistro = document.getElementById("form-registro");
+    const mensaje = document.getElementById("mensaje");
+    const modoLogin = document.getElementById("modo-login");
+    const modoRegistro = document.getElementById("modo-registro");
+
+    // Función para cambiar entre modo de inicio de sesión y registro de nuevo usuario.
+    function cambiarModo(registro) {
+      // Muestra un formulario y oculta el otro.
+      formLogin.hidden = registro;
+      formRegistro.hidden = !registro;
+      // Anuncia el modo activo a lectores de pantalla.
+      modoLogin.setAttribute("aria-pressed", String(!registro));
+      modoRegistro.setAttribute("aria-pressed", String(registro));
+      // Limpia mensajes del modo anterior.
+      mensaje.textContent = "";
+      mensaje.className = "";
+    }
+
+    // Activa el formulario de inicio de sesión o registro dependiendo de dónde se haga clic.
+    modoLogin.addEventListener("click", () => cambiarModo(false));
+    modoRegistro.addEventListener("click", () => cambiarModo(true));
+
+    // Envío al servidor del inicio de sesión al pulsar el botón de entrar al portal.
+    formLogin.addEventListener("submit", async (evento) => {
+      // Evita recargar la página al enviar el formulario.
+      evento.preventDefault();
+      // Limpia el mensaje anterior e indica que se está validando el inicio de sesión.
+      mensaje.className = "";
+      mensaje.textContent = "Comprobando…";
+      try {
+        // Envía las credenciales de acceso al servidor mediante una petición POST en formato JSON.
+        const respuesta = await fetch("/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            // Normaliza el usuario mediante trim() eliminando posibles espacios en blanco.
+            usuario: formLogin.elements.usuario.value.trim(),
+            password: formLogin.elements.password.value,
+          }),
+        });
+        // Lee el resultado JSON del servidor.
+        const datos = await respuesta.json();
+        if (respuesta.ok) {
+          // La sesión ya está iniciada, abre el portal de consulta.
+          window.location.assign("/");
+          return;
+        }
+        // Muestra el rechazo del servidor.
+        mensaje.className = "error";
+        mensaje.textContent = datos.mensaje;
+      } catch {
+        // Informa de fallos de conexión.
+        mensaje.className = "error";
+        mensaje.textContent = "No se pudo conectar con el servidor.";
+      }
+      // Borra la contraseña si el inicio de sesión falla.
+      formLogin.elements.password.value = "";
+    });
+
+    // Envío al servidor de un nuevo registro al pulsar el botón de crear cuenta.
+    formRegistro.addEventListener("submit", async (evento) => {
+      // Evita recargar la página al enviar el formulario.
+      evento.preventDefault();
+      // Limpia el mensaje anterior e indica que se procesa el alta.
+      mensaje.className = "";
+      mensaje.textContent = "Creando cuenta…";
+      try {
+        // Envía los datos de alta al servidor mediante una petición POST en formato JSON.
+        const respuesta = await fetch("/registro", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            usuario: formRegistro.elements.usuario.value.trim(),
+            password: formRegistro.elements.password.value,
+          }),
+        });
+        // Lee el resultado JSON del servidor.
+        const datos = await respuesta.json();
+        if (respuesta.ok) {
+          // Completa el usuario del formulario de acceso.
+          formLogin.elements.usuario.value = datos.usuario;
+          // Limpia el formulario y borra la contraseña enviada.
+          formRegistro.reset();
+          // Vuelve al acceso y anuncia el alta correcta.
+          cambiarModo(false);
+          mensaje.className = "ok";
+          mensaje.textContent = datos.mensaje;
+        } else {
+          // Muestra el rechazo y conserva el formulario.
+          mensaje.className = "error";
+          mensaje.textContent = datos.mensaje;
+        }
+      } catch {
+        // Informa de fallos de conexión.
+        mensaje.className = "error";
+        mensaje.textContent = "No se pudo conectar con el servidor.";
+      }
+    });
+  </script>
+</body>
+</html>
